@@ -1,0 +1,14 @@
+@model PanelModel
+@{ ViewData["Title"] = "Yönetim"; }
+<h1>Yönetim özeti</h1>
+<dl class="bilgi">
+    <div><dt>Onay bekleyen</dt><dd class="sayi">@Model.Bekleyenler.Count</dd></div>
+    <div><dt>Bugünkü randevu</dt><dd class="sayi">@Model.Bugun.Count</dd></div>
+    <div><dt>Aktif hekim</dt><dd class="sayi">@Model.HekimSayisi</dd></div>
+    <div><dt>Kayıtlı hayvan</dt><dd class="sayi">@Model.HayvanSayisi</dd></div>
+    <div><dt>Üye</dt><dd class="sayi">@Model.UyeSayisi</dd></div>
+</dl>
+<h2 class="mt-4">Onay bekleyen randevular</h2>
+@if (Model.Bekleyenler.Count == 0) { <p class="bos">Onay bekleyen randevu yok.</p> } else { <partial name="_RandevuTablosu" model="Model.Bekleyenler" /> }
+<h2 class="mt-4">Bugün</h2>
+@if (Model.Bugun.Count == 0) { <p class="bos">Bugün için randevu yok.</p> } else { <partial name="_RandevuTablosu" model="Model.Bugun" /> }

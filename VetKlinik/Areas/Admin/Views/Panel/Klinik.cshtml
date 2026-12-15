@@ -1,0 +1,26 @@
+@model KlinikForm
+@{ ViewData["Title"] = "Klinik ve saatler"; }
+<h1>Klinik ve çalışma saatleri</h1>
+<form asp-action="Klinik" method="post" class="orta">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" /><span asp-validation-for="Ad" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Adres" class="form-label"></label><input asp-for="Adres" class="form-control" /><span asp-validation-for="Adres" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /><span asp-validation-for="Telefon" class="text-danger"></span></div>
+    <table class="table align-middle">
+        <thead><tr><th>Gün</th><th>Açık</th><th>Açılış</th><th>Kapanış</th></tr></thead>
+        <tbody>
+            @for (var i = 0; i < Model.Gunler.Count; i++)
+            {
+                var gun = CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Model.Gunler[i].Gun);
+                <tr>
+                    <th scope="row">@gun<input type="hidden" asp-for="Gunler[i].Gun" /></th>
+                    <td><input asp-for="Gunler[i].Acik" class="form-check-input" aria-label="@gun açık" /></td>
+                    <td><input asp-for="Gunler[i].Acilis" type="time" class="form-control" aria-label="@gun açılış" /><span asp-validation-for="Gunler[i].Acilis" class="text-danger"></span></td>
+                    <td><input asp-for="Gunler[i].Kapanis" type="time" class="form-control" aria-label="@gun kapanış" /><span asp-validation-for="Gunler[i].Kapanis" class="text-danger"></span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button class="btn btn-primary">Kaydet</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

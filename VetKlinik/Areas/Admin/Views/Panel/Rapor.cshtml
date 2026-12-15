@@ -1,0 +1,17 @@
+@{ ViewData["Title"] = "Hizmet raporu"; }
+<h1>Hizmete göre randevu ve ciro</h1>
+<p class="metin">Ciroya yalnızca tamamlanan randevular girer.</p>
+<form id="raporFormu" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-4 col-lg-3"><label for="ilk" class="form-label">Başlangıç</label><input type="date" id="ilk" name="ilk" class="form-control" /></div>
+    <div class="col-sm-4 col-lg-3"><label for="son" class="form-label">Bitiş</label><input type="date" id="son" name="son" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Raporu getir</button></div>
+</form>
+<div id="raporHata" class="alert alert-danger d-none" role="alert"></div>
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>Hizmet</th><th>Tür</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Ciro</th></tr></thead>
+        <tbody id="raporSatirlari"></tbody>
+        <tfoot id="raporToplam"></tfoot>
+    </table>
+</div>
+@section Scripts { <script src="~/js/rapor.js" asp-append-version="true"></script> }

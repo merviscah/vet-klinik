@@ -1,0 +1,17 @@
+@model List<Veteriner>
+@{ ViewData["Title"] = "Hekimler"; }
+<div class="baslik"><h1>Veteriner hekimler</h1><a class="btn btn-primary" asp-action="Yeni">Hekim ekle</a></div>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Hekim</th><th>Uzmanlık</th><th>Hizmetler</th><th>Randevu</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr><td>@v.AdSoyad<br /><span class="small text-secondary">@v.Kullanici.Email</span></td><td>@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</td><td>@string.Join(", ", v.Hizmetler.Select(h => h.Ad))</td><td>@(v.Aktif ? "Açık" : "Kapalı")</td>
+                    <td><div class="d-flex gap-2 justify-content-end"><a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Musaitlik" asp-action="Index" asp-route-id="@v.Id">Saatler</a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@v.Id">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@v.Id" method="post" data-onay="@v.AdSoyad ve giriş hesabı silinsin mi?"><button class="btn btn-sm btn-outline-danger">Sil</button></form></div></td></tr>
+            }
+        </tbody>
+    </table>
+</div>

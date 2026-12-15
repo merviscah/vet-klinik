@@ -1,0 +1,16 @@
+@model List<Hizmet>
+@{ ViewData["Title"] = "Hizmetler"; }
+<div class="baslik"><h1>Hizmetler</h1><a class="btn btn-primary" asp-action="Yeni">Hizmet ekle</a></div>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Hizmet</th><th>Tür</th><th>Süre</th><th class="text-end">Ücret</th><th>Randevu</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr><td>@h.Ad</td><td>@h.Tur.Goster()</td><td>@h.SureDakika dk</td><td class="text-end">@h.Ucret.ToString("N2") ₺</td><td>@(h.Aktif ? "Açık" : "Kapalı")</td>
+                    <td><div class="d-flex gap-2 justify-content-end"><a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@h.Id">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@h.Id" method="post" data-onay="@h.Ad silinsin mi?"><button class="btn btn-sm btn-outline-danger">Sil</button></form></div></td></tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,19 @@
+@model List<Uzmanlik>
+@{ ViewData["Title"] = "Uzmanlıklar"; }
+<h1>Uzmanlık alanları</h1>
+<form asp-action="Kaydet" method="post" class="d-flex gap-2 mb-4 orta">
+    <input name="Ad" class="form-control" required maxlength="60" aria-label="Yeni uzmanlık alanı" placeholder="Yeni uzmanlık alanı" /><button class="btn btn-primary">Ekle</button>
+</form>
+<table class="table align-middle orta">
+    <thead><tr><th>Ad</th><th>Hekim</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td><form asp-action="Kaydet" method="post" class="d-flex gap-2"><input type="hidden" name="Id" value="@u.Id" /><input name="Ad" value="@u.Ad" class="form-control form-control-sm" required maxlength="60" aria-label="Uzmanlık adı" /><button class="btn btn-sm btn-outline-primary">Kaydet</button></form></td>
+                <td>@u.Veterinerler.Count</td>
+                <td class="text-end"><form asp-action="Sil" asp-route-id="@u.Id" method="post" data-onay="@u.Ad silinsin mi? Hekimlerden de kaldırılır."><button class="btn btn-sm btn-outline-danger">Sil</button></form></td>
+            </tr>
+        }
+    </tbody>
+</table>

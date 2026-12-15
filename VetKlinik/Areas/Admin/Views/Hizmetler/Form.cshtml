@@ -1,0 +1,18 @@
+@model HizmetForm
+@{ ViewData["Title"] = Model.Id == 0 ? "Hizmet ekle" : "Hizmeti düzenle"; }
+<div class="dar">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="Kaydet" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" /><span asp-validation-for="Ad" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Tur" class="form-label"></label><select asp-for="Tur" class="form-select" asp-items="Html.GetEnumSelectList<HizmetTuru>()"><option value="">Seçin</option></select><span asp-validation-for="Tur" class="text-danger"></span></div>
+        <div class="row">
+            <div class="col-sm-6 mb-3"><label asp-for="SureDakika" class="form-label"></label><input asp-for="SureDakika" class="form-control" /><span asp-validation-for="SureDakika" class="text-danger"></span></div>
+            <div class="col-sm-6 mb-3"><label asp-for="Ucret" class="form-label"></label><input asp-for="Ucret" type="number" step="0.01" class="form-control" /><span asp-validation-for="Ucret" class="text-danger"></span></div>
+        </div>
+        <div class="mb-3"><label asp-for="Aciklama" class="form-label"></label><textarea asp-for="Aciklama" class="form-control" rows="2"></textarea><span asp-validation-for="Aciklama" class="text-danger"></span></div>
+        <div class="form-check mb-3"><input asp-for="Aktif" class="form-check-input" /><label asp-for="Aktif" class="form-check-label"></label></div>
+        <button class="btn btn-primary">Kaydet</button> <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
