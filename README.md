@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Öğrenci numarası** | B221200023 |
-| **Adı soyadı** | `AD SOYAD YAZILACAK` |
+| **Adı soyadı** | Merve Cahyir |
 | **Ders grubu** | `DERS GRUBU YAZILACAK` |
 | **GitHub bağlantısı** | `DEPO ADRESİ YAZILACAK` |
 
