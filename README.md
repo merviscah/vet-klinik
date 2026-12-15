@@ -4,8 +4,8 @@
 |---|---|
 | **Öğrenci numarası** | B221200023 |
 | **Adı soyadı** | Merve Cahyir |
-| **Ders grubu** | `DERS GRUBU YAZILACAK` |
-| **GitHub bağlantısı** | `DEPO ADRESİ YAZILACAK` |
+| **Ders grubu** | A |
+| **GitHub bağlantısı** | https://github.com/merviscah/vet-klinik |
 
 Web Programlama dersi, 2026-2027 Güz dönemi proje ödevi.
 
