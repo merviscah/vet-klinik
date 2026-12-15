@@ -1,0 +1,20 @@
+@model List<Randevu>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Tarih ve saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th class="text-end">Ücret</th><th>Durum</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@r.Baslangic.ToString("d MMM yyyy ddd")<br /><span class="text-secondary">@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</span></td>
+                    <td>@r.EvcilHayvan.Ad @if (!User.IsInRole(Roller.Uye)) { <br /><span class="small text-secondary">@r.EvcilHayvan.Sahip.AdSoyad</span> }</td>
+                    <td>@r.Hizmet.Ad</td>
+                    <td>@r.Veteriner.AdSoyad</td>
+                    <td class="text-end text-nowrap">@r.Ucret.ToString("N0") ₺</td>
+                    <td><partial name="_Durum" model="r.Durum" /></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id">Aç</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,9 @@
+@model EvcilHayvan
+@if (Model.FotografDosyasi is null)
+{
+    <span class="foto foto-yok" aria-hidden="true">@Model.Ad[..1]</span>
+}
+else
+{
+    <img class="foto" src="@Url.Action("Fotograf", "Hayvanlar", new { id = Model.Id, v = Model.FotografDosyasi[..8] })" alt="@Model.Ad fotoğrafı" />
+}

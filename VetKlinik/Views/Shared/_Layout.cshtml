@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · VetKlinik</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#icerik">İçeriğe geç</a>
+    <header class="ust">
+        <nav class="navbar navbar-expand-lg" aria-label="Ana menü">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="5" fill="currentColor" /><path d="M13 6v14M6 13h14" stroke="#fff" stroke-width="4" /></svg>
+                    VetKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav me-auto">
+                        @if (User.Identity!.IsAuthenticated)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Hayvanlar" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hayvanlar")</a></li>
+                            @if (User.IsInRole(Roller.Veteriner))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Musaitlik" asp-action="Index" asp-route-id="">Müsaitliğim</a></li>
+                            }
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Anahtarlar">Yapay zekâ erişimi</a></li>
+                            @if (User.IsInRole(Roller.Admin))
+                            {
+                                <li class="nav-item"><a class="nav-link fw-semibold" asp-area="Admin" asp-controller="Panel" asp-action="Index">Yönetim</a></li>
+                            }
+                        }
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <span class="small text-secondary">@User.Identity.Name</span>
+                            <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post"><button class="btn btn-sm btn-outline-secondary">Çıkış</button></form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+                            <a class="btn btn-sm btn-primary" asp-area="" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+        @await RenderSectionAsync("AltMenu", required: false)
+    </header>
+    <main class="container py-4" id="icerik">
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success" role="status">@mesaj</div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger" role="alert">@hata</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="alt"><div class="container">Web Programlama dersi proje ödevi. Klinik ve kişiler örnek veridir.</div></footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

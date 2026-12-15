@@ -1,0 +1,19 @@
+@{
+    Layout = "_Layout";
+    var c = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
+    string Sinif(string on) => c.StartsWith(on) ? "nav-link active" : "nav-link";
+}
+@section AltMenu {
+    <nav class="yonetim" aria-label="Yönetim menüsü">
+        <div class="container">
+            <a class="@Sinif("Panel/Index")" asp-area="Admin" asp-controller="Panel" asp-action="Index">Özet</a>
+            <a class="@Sinif("Hizmetler")" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+            <a class="@Sinif("Veterinerler")" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Hekimler</a>
+            <a class="@Sinif("Uzmanliklar")" asp-area="Admin" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlıklar</a>
+            <a class="@Sinif("Panel/Klinik")" asp-area="Admin" asp-controller="Panel" asp-action="Klinik">Klinik ve saatler</a>
+            <a class="@Sinif("Panel/Rapor")" asp-area="Admin" asp-controller="Panel" asp-action="Rapor">Rapor</a>
+        </div>
+    </nav>
+}
+@RenderBody()
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }
