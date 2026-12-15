@@ -275,7 +275,15 @@ Adres: `http://localhost:5182/mcp` (Streamable HTTP)
 
 **MCP istemcisinden ekran görüntüsü**
 
-`EKLENECEK: docs/ekran/11-mcp-istemci.png`
+Görüntüler MCP Inspector'dan, Elif Demir'in anahtarıyla bağlanılarak alınmıştır.
+
+`asi_takvimi`: Pamuk'un geçmiş ve yaklaşan aşıları
+
+![MCP Inspector'da asi_takvimi çağrısı](docs/ekran/11-mcp-istemci.png)
+
+`randevu_olustur`: "Bekliyor" durumunda yeni randevu
+
+![MCP Inspector'da randevu_olustur çağrısı](docs/ekran/12-mcp-randevu.png)
 
 ## Ekran görüntüleri
 
