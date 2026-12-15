@@ -1,0 +1,39 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Müsaitlik saatleri";
+    var form = new MusaitlikForm { VeterinerId = Model.Id };
+    var gunAdlari = CultureInfo.CurrentCulture.DateTimeFormat;
+    var gunler = Enum.GetValues<DayOfWeek>().OrderBy(g => ((int)g + 6) % 7).ToList();
+}
+<h1>Müsaitlik saatleri: @Model.AdSoyad</h1>
+<p class="metin">Hayvan sahipleri yalnızca bu aralıklarda randevu alabilir. Öğle arası için aynı güne iki ayrı aralık ekleyin.</p>
+<form asp-action="Ekle" method="post" class="row g-2 align-items-start mb-4">
+    <input type="hidden" name="VeterinerId" value="@Model.Id" />
+    <div class="col-sm-4 col-lg-3"><label asp-for="@form.Gun" for="Gun" class="form-label"></label>
+        <select name="Gun" id="Gun" class="form-select" required><option value="">Seçin</option>@foreach (var g in gunler) { <option value="@g">@gunAdlari.GetDayName(g)</option> }</select></div>
+    <div class="col-sm-3 col-lg-2"><label for="Baslangic" class="form-label">Başlangıç</label><input type="time" id="Baslangic" name="Baslangic" class="form-control" required /></div>
+    <div class="col-sm-3 col-lg-2"><label for="Bitis" class="form-label">Bitiş</label><input type="time" id="Bitis" name="Bitis" class="form-control" required /></div>
+    <div class="col-sm-2 align-self-end"><button class="btn btn-primary">Ekle</button></div>
+</form>
+<table class="table align-middle saatler">
+    <tbody>
+        @foreach (var g in gunler)
+        {
+            var araliklar = Model.Musaitlikler.Where(m => m.Gun == g).OrderBy(m => m.Baslangic).ToList();
+            <tr>
+                <th scope="row">@gunAdlari.GetDayName(g)</th>
+                <td>
+                    @if (araliklar.Count == 0) { <span class="text-secondary">Müsait değil</span> }
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var m in araliklar)
+                        {
+                            <form asp-action="Sil" asp-route-id="@m.Id" method="post" class="aralik" data-onay="Bu aralık silinsin mi?">
+                                @m.Baslangic.ToString("HH:mm")–@m.Bitis.ToString("HH:mm") <button class="btn btn-sm btn-link text-danger p-0 ms-2">Sil</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

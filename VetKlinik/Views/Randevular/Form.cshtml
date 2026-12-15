@@ -1,0 +1,43 @@
+@model RandevuForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Randevu al" : "Randevuyu değiştir";
+    var hayvanlar = (List<EvcilHayvan>)ViewBag.Hayvanlar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    string HayvanAdi(EvcilHayvan h) => User.IsInRole(Roller.Admin) ? $"{h.Ad} ({h.Sahip.AdSoyad})" : h.Ad;
+}
+<h1>@ViewData["Title"]</h1>
+@if (hayvanlar.Count == 0)
+{
+    <p class="bos">Randevu almak için önce evcil hayvanınızı ekleyin. <a asp-controller="Hayvanlar" asp-action="Yeni">Hayvan ekle</a></p>
+    return;
+}
+<form asp-action="Kaydet" method="post" id="randevuFormu" data-haric="@(Model.Id == 0 ? "" : Model.Id)">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="VeterinerId" />
+    <input type="hidden" name="Saat" id="Saat" value="@Model.Saat?.ToString("HH:mm")" data-val="true" data-val-required="Listeden bir hekim ve saat seçin." />
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="mb-3"><label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" class="form-select"><option value="">Seçin</option>@foreach (var h in hayvanlar) { <option value="@h.Id">@HayvanAdi(h)</option> }</select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" class="form-select"><option value="">Seçin</option>@foreach (var h in hizmetler) { <option value="@h.Id">@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("N0") ₺)</option> }</select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Tarih" class="form-label"></label><input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" /><span asp-validation-for="Tarih" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="SahipNotu" class="form-label"></label><textarea asp-for="SahipNotu" class="form-control" rows="3"></textarea><span asp-validation-for="SahipNotu" class="text-danger"></span></div>
+        </div>
+        <div class="col-lg-8">
+            <h2 class="h5">Hekim ve saat</h2>
+            <div id="saatler" aria-live="polite"><p class="bos">Boş saatleri görmek için hizmet ve tarih seçin.</p></div>
+            <span class="text-danger field-validation-valid" data-valmsg-for="Saat" data-valmsg-replace="true"></span>
+            <p id="secim" class="fw-semibold mt-3" aria-live="polite"></p>
+            <button class="btn btn-primary btn-lg">@(Model.Id == 0 ? "Randevu iste" : "Değişikliği kaydet")</button>
+            @if (Model.Id != 0) { <p class="form-text">Değiştirilen randevu yeniden klinik onayına gider.</p> }
+        </div>
+    </div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

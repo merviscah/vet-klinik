@@ -1,0 +1,60 @@
+@model Randevu
+@{
+    ViewData["Title"] = $"Randevu {Model.Id}";
+    var vet = User.IsInRole(Roller.Veteriner);
+    var admin = User.IsInRole(Roller.Admin);
+    var basladi = Model.Baslangic <= DateTime.Now;
+}
+<div class="baslik">
+    <h1>@Model.EvcilHayvan.Ad: @Model.Hizmet.Ad</h1>
+    <partial name="_Durum" model="Model.Durum" />
+</div>
+<dl class="bilgi">
+    <div><dt>Tarih</dt><dd>@Model.Baslangic.ToString("d MMMM yyyy dddd")</dd></div>
+    <div><dt>Saat</dt><dd>@Model.Baslangic.ToString("HH:mm")–@Model.Bitis.ToString("HH:mm") (@Model.SureDakika dk)</dd></div>
+    <div><dt>Hekim</dt><dd>@Model.Veteriner.AdSoyad</dd></div>
+    <div><dt>Ücret</dt><dd>@Model.Ucret.ToString("N0") ₺</dd></div>
+    <div><dt>Hayvan</dt><dd><a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan.Ad</a></dd></div>
+    <div><dt>Sahibi</dt><dd>@Model.EvcilHayvan.Sahip.AdSoyad@(vet || admin ? $", {Model.EvcilHayvan.Sahip.PhoneNumber}" : "")</dd></div>
+</dl>
+@if (Model.SahipNotu is not null) { <h2>Hayvan sahibinin notu</h2> <p class="metin cok-satir">@Model.SahipNotu</p> }
+@if (Model.RedNedeni is not null && Model.Durum == RandevuDurumu.Reddedildi) { <div class="alert alert-danger"><strong>Red nedeni:</strong> @Model.RedNedeni</div> }
+@if (Model.MuayeneNotu is not null) { <h2>Muayene notu</h2> <p class="metin cok-satir">@Model.MuayeneNotu</p> }
+
+@if ((vet || admin) && Model.Durum == RandevuDurumu.Bekliyor)
+{
+    <section class="kutu islem">
+        <h2>Karar ver</h2>
+        @if (!basladi) { <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="mb-3"><button class="btn btn-primary">Onayla</button></form> }
+        else { <p>Randevu saati geçtiği için onaylanamaz.</p> }
+        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+            <label for="neden" class="form-label">Red nedeni (hayvan sahibi görür)</label>
+            <input id="neden" name="neden" class="form-control mb-2" required maxlength="300" />
+            <button class="btn btn-outline-danger">Reddet</button>
+        </form>
+    </section>
+}
+@if (vet && Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+{
+    <section class="kutu islem">
+        <h2>@(Model.MuayeneNotu is null ? "Muayene notu yaz" : "Muayene notunu düzenle")</h2>
+        @if (basladi)
+        {
+            <form asp-action="MuayeneNotu" asp-route-id="@Model.Id" method="post">
+                <label for="not" class="form-label">Bulgular, uygulanan tedavi ve öneriler</label>
+                <textarea id="not" name="not" class="form-control mb-2" rows="4" required maxlength="2000">@Model.MuayeneNotu</textarea>
+                <button class="btn btn-primary">@(Model.Durum == RandevuDurumu.Onaylandi ? "Kaydet ve tamamla" : "Kaydet")</button>
+            </form>
+        }
+        else { <p class="mb-0">Randevu saati geldiğinde buradan muayene notu yazabilirsiniz.</p> }
+    </section>
+}
+<div class="d-flex gap-2 flex-wrap mt-4">
+    @if (!vet && RandevuServisi.DegistirilebilirMi(Model))
+    {
+        <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Değiştir</a>
+        <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post" data-onay="Randevu iptal edilsin mi?"><button class="btn btn-outline-danger">Randevuyu iptal et</button></form>
+    }
+    @if (admin) { <form asp-action="Sil" asp-route-id="@Model.Id" method="post" data-onay="Randevu kalıcı olarak silinsin mi?"><button class="btn btn-danger">Kalıcı sil</button></form> }
+    <a class="btn btn-link" asp-action="Index">Randevulara dön</a>
+</div>

@@ -1,0 +1,69 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var takvim = HayvanServisi.TakvimYap(Model);
+    var vet = User.IsInRole(Roller.Veteriner);
+    var asiYazar = vet || User.IsInRole(Roller.Admin);
+    var ay = (DateTime.Today.Year - Model.DogumTarihi.Year) * 12 + DateTime.Today.Month - Model.DogumTarihi.Month - (DateTime.Today.Day < Model.DogumTarihi.Day ? 1 : 0);
+}
+<div class="baslik">
+    <div class="d-flex align-items-center gap-3">
+        <partial name="_Fotograf" model="Model" />
+        <div><h1 class="mb-0">@Model.Ad</h1><span class="text-secondary">@Model.Tur.Goster(), @Model.Irk</span></div>
+    </div>
+    @if (!vet)
+    {
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" asp-controller="Randevular" asp-action="Yeni" asp-route-hayvanId="@Model.Id">Randevu al</a>
+            <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+            <form asp-action="Sil" asp-route-id="@Model.Id" method="post" data-onay="@Model.Ad ve aşı kayıtları kalıcı olarak silinsin mi?"><button class="btn btn-outline-danger">Sil</button></form>
+        </div>
+    }
+</div>
+<dl class="bilgi">
+    <div><dt>Doğum tarihi</dt><dd>@Model.DogumTarihi.ToString("d MMMM yyyy")</dd></div>
+    <div><dt>Yaş</dt><dd>@(ay >= 12 ? $"{ay / 12} yaş" : $"{ay} aylık")</dd></div>
+    <div><dt>Kilo</dt><dd>@Model.Kilo.ToString("0.##") kg</dd></div>
+    <div><dt>Sahibi</dt><dd>@Model.Sahip.AdSoyad</dd></div>
+</dl>
+
+@foreach (var a in takvim.Geciken)
+{
+    <div class="alert alert-danger"><strong>@a.AsiAdi gecikti.</strong> Doz tarihi @a.SonrakiDozTarihi!.Value.ToString("d MMMM yyyy") idi.</div>
+}
+@foreach (var a in takvim.Yaklasan)
+{
+    <div class="alert alert-info"><strong>Sıradaki @a.AsiAdi:</strong> @a.SonrakiDozTarihi!.Value.ToString("d MMMM yyyy")</div>
+}
+
+<div class="baslik mt-4">
+    <h2>Aşı kayıtları</h2>
+    @if (asiYazar) { <a class="btn btn-sm btn-primary" asp-controller="Asilar" asp-action="Yeni" asp-route-hayvanId="@Model.Id">Aşı ekle</a> }
+</div>
+@if (Model.Asilar.Count == 0)
+{
+    <p class="bos">Aşı kaydı yok. Aşıları klinikteki hekim işler.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th>@if (asiYazar) { <th><span class="visually-hidden">İşlem</span></th> }</tr></thead>
+            <tbody>
+                @foreach (var a in Model.Asilar.OrderByDescending(a => a.YapildigiTarih))
+                {
+                    <tr>
+                        <td>@a.AsiAdi</td><td>@a.YapildigiTarih.ToString("d MMM yyyy")</td><td>@(a.SonrakiDozTarihi?.ToString("d MMM yyyy") ?? "Yok")</td>
+                        @if (asiYazar)
+                        {
+                            <td><div class="d-flex gap-2 justify-content-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Asilar" asp-action="Duzenle" asp-route-id="@a.Id">Düzenle</a>
+                                <form asp-controller="Asilar" asp-action="Sil" asp-route-id="@a.Id" method="post" data-onay="Bu aşı kaydı silinsin mi?"><button class="btn btn-sm btn-outline-danger">Sil</button></form>
+                            </div></td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

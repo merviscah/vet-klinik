@@ -1,0 +1,74 @@
+@model AnaSayfaModel
+@{
+    ViewData["Title"] = Model.Klinik.Ad;
+    var bugun = Model.Klinik.CalismaSaatleri.First(c => c.Gun == DateTime.Today.DayOfWeek);
+    var gunAdlari = CultureInfo.CurrentCulture.DateTimeFormat;
+}
+<section class="row g-4 g-lg-5 align-items-start giris">
+    <div class="col-lg-7">
+        <h1>@Model.Klinik.Ad</h1>
+        <p class="lead">Evcil hayvanınızı kaydedin, boş saatleri görün ve randevunuzu buradan alın. Aşı takvimi ve muayene notları hesabınızda durur.</p>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (!User.IsInRole(Roller.Veteriner))
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Randevular" asp-action="Yeni">Randevu al</a>
+            }
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <a class="btn btn-outline-primary btn-lg" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="kutu">
+            <p class="bugun @(bugun.Acik ? "" : "kapali")">
+                @(bugun.Acik ? $"Bugün {bugun.Acilis:HH:mm}–{bugun.Kapanis:HH:mm} arası açık" : "Bugün kapalı")
+            </p>
+            <table class="table table-sm saatler mb-3">
+                <tbody>
+                    @foreach (var s in Model.Klinik.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+                    {
+                        <tr class="@(s == bugun ? "fw-semibold" : "")"><th scope="row">@gunAdlari.GetDayName(s.Gun)</th><td>@(s.Acik ? $"{s.Acilis:HH:mm}–{s.Kapanis:HH:mm}" : "Kapalı")</td></tr>
+                    }
+                </tbody>
+            </table>
+            <address class="mb-0">@Model.Klinik.Adres<br />@Model.Klinik.Telefon</address>
+        </div>
+    </div>
+</section>
+
+<section class="mt-5">
+    <h2>Hizmetler ve ücretler</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Hizmet</th><th>Süre</th><th class="text-end">Ücret</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+            <tbody>
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <tr>
+                        <td><span class="fw-semibold">@h.Ad</span><br /><span class="text-secondary">@h.Aciklama</span></td>
+                        <td class="text-nowrap">@h.SureDakika dk</td>
+                        <td class="text-end text-nowrap">@h.Ucret.ToString("N0") ₺</td>
+                        <td class="text-end">@if (!User.IsInRole(Roller.Veteriner)) { <a class="btn btn-sm btn-outline-primary text-nowrap" asp-controller="Randevular" asp-action="Yeni" asp-route-hizmetId="@h.Id" aria-label="@h.Ad için randevu al">Randevu al</a> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="mt-5">
+    <h2>Hekimlerimiz</h2>
+    <div class="row g-3">
+        @foreach (var v in Model.Veterinerler)
+        {
+            <div class="col-md-4">
+                <div class="kutu h-100">
+                    <h3>@v.AdSoyad</h3>
+                    <p class="text-secondary mb-2">@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</p>
+                    <p class="mb-0 small">@string.Join(", ", v.Hizmetler.Where(h => h.Aktif).Select(h => h.Ad))</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>

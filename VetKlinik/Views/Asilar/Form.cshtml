@@ -1,0 +1,15 @@
+@model AsiForm
+@{ ViewData["Title"] = Model.Id == 0 ? "Aşı ekle" : "Aşı kaydını düzenle"; }
+<div class="dar">
+    <h1>@ViewData["Title"]: @ViewBag.HayvanAdi</h1>
+    <form asp-action="Kaydet" method="post">
+        <input type="hidden" asp-for="Id" /><input type="hidden" asp-for="EvcilHayvanId" />
+        <div class="mb-3"><label asp-for="AsiAdi" class="form-label"></label><input asp-for="AsiAdi" class="form-control" list="asilar" /><span asp-validation-for="AsiAdi" class="text-danger"></span>
+            <datalist id="asilar"><option>Karma aşı</option><option>Kuduz</option><option>Lösemi</option><option>Bronşin</option><option>Lyme</option></datalist>
+            <div class="form-text">Aynı aşının dozlarını aynı adla yazın; sıradaki doz buna göre bulunur.</div></div>
+        <div class="mb-3"><label asp-for="YapildigiTarih" class="form-label"></label><input asp-for="YapildigiTarih" type="date" class="form-control" /><span asp-validation-for="YapildigiTarih" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="SonrakiDozTarihi" class="form-label"></label><input asp-for="SonrakiDozTarihi" type="date" class="form-control" /><span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span></div>
+        <button class="btn btn-primary">Kaydet</button> <a class="btn btn-link" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,16 @@
+@model KayitForm
+@{ ViewData["Title"] = "Üye ol"; }
+<div class="dar">
+    <h1>Üye ol</h1>
+    <form asp-action="Kayit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="mb-3"><label asp-for="AdSoyad" class="form-label"></label><input asp-for="AdSoyad" class="form-control" autocomplete="name" /><span asp-validation-for="AdSoyad" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Eposta" class="form-label"></label><input asp-for="Eposta" class="form-control" autocomplete="email" /><span asp-validation-for="Eposta" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" type="tel" class="form-control" placeholder="05551112233" autocomplete="tel" /><span asp-validation-for="Telefon" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Sifre" class="form-label"></label><input asp-for="Sifre" class="form-control" autocomplete="new-password" /><span asp-validation-for="Sifre" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="SifreTekrar" class="form-label"></label><input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" /><span asp-validation-for="SifreTekrar" class="text-danger"></span></div>
+        <button class="btn btn-primary w-100">Hesap aç</button>
+    </form>
+    <p class="mt-3">Zaten üye misiniz? <a asp-action="Giris">Giriş yapın</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
